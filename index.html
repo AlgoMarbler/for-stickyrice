@@ -1,0 +1,550 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5ef">
+  <title>hiiii romy :)</title>
+  <style>
+    :root {
+      --paper: #f7f5ef;
+      --ink: #263b31;
+      --muted: #69766c;
+      --green: #315b45;
+      --green-dark: #244533;
+      --red: #a54843;
+      --line: #dcded4;
+      --white: #fffefa;
+      --gold: #c69a4c;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 24px 16px;
+      color: var(--ink);
+      background: var(--paper);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button { font: inherit; }
+
+    .page {
+      width: min(100%, 520px);
+      text-align: center;
+      animation: appear 260ms ease-out;
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--red);
+      font-size: 12px;
+    }
+
+    h1, h2 {
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 400;
+    }
+
+    h1 { font-size: clamp(2.25rem, 9vw, 3.4rem); line-height: 1.12; }
+    h2 { font-size: clamp(1.8rem, 7vw, 2.55rem); line-height: 1.18; }
+
+    .subtitle {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .name { color: var(--green); }
+
+    .primary, .secondary {
+      min-height: 46px;
+      margin-top: 30px;
+      padding: 0 24px;
+      border: 0;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .primary {
+      color: var(--white);
+      background: var(--green);
+    }
+    .primary:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .secondary {
+      color: var(--green);
+      background: transparent;
+      border: 1px solid var(--line);
+    }
+    .secondary:hover { background: #efeee7; }
+    button:focus-visible, a:focus-visible { outline: 3px solid #d3a75d; outline-offset: 3px; }
+
+    .small-sprig {
+      width: 40px;
+      height: 1px;
+      margin: 25px auto 0;
+      background: var(--gold);
+    }
+
+    .chest-button {
+      display: block;
+      width: 184px;
+      margin: 26px auto 0;
+      padding: 12px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    .chest-button svg { display: block; width: 100%; height: auto; transition: transform 180ms ease; }
+    .chest-button:hover svg { transform: translateY(-4px); }
+    .chest-caption { margin: 3px 0 0; color: var(--muted); font-size: 14px; }
+
+    .pin-label {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .18em;
+    }
+
+    .pin-display {
+      min-height: 42px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 13px;
+      margin: 0 auto 20px;
+    }
+    .pin-dot {
+      width: 10px;
+      height: 10px;
+      border: 1.5px solid #9aa49a;
+      border-radius: 50%;
+    }
+    .pin-dot.filled { border-color: var(--green); background: var(--green); }
+
+    .keypad {
+      width: min(100%, 252px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 0 auto;
+    }
+    .key {
+      height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--ink);
+      background: var(--white);
+      cursor: pointer;
+      font-size: 17px;
+    }
+    .key:hover { background: #eeeee7; }
+    .key.utility { color: var(--muted); font-size: 12px; }
+    .unlock-button { width: min(100%, 252px); margin-top: 13px; }
+    .status { min-height: 22px; margin: 13px 0 0; color: var(--red); font-size: 13px; }
+    .forgot {
+      display: none;
+      margin-top: 5px;
+      color: var(--green);
+      font-size: 13px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+    .forgot.visible { display: inline-block; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(31, 44, 36, .48);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(100%, 620px);
+      max-height: min(88vh, 820px);
+      overflow: auto;
+      padding: 27px;
+      border-radius: 6px;
+      background: var(--paper);
+      text-align: left;
+      box-shadow: 0 16px 50px rgba(20, 30, 23, .18);
+    }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    .modal h2 { font-size: 1.8rem; }
+    .modal-copy { margin: 10px 0 22px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .close-modal {
+      flex: 0 0 auto;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      color: var(--ink);
+      background: transparent;
+      cursor: pointer;
+    }
+    .question-document {
+      width: 100%;
+      max-height: 62vh;
+      overflow: auto;
+      padding: 24px;
+      border: 1px solid var(--line);
+      background: var(--white);
+      box-shadow: 0 5px 18px rgba(20, 30, 23, .08);
+      cursor: zoom-in;
+      outline: none;
+      transition: box-shadow 160ms ease;
+    }
+    .question-document:hover { box-shadow: 0 8px 24px rgba(20, 30, 23, .13); }
+    .question-document:focus-visible { outline: 3px solid #d3a75d; outline-offset: 3px; }
+    .document-heading {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .document-heading h3 {
+      margin: 0;
+      color: var(--ink);
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.55rem;
+      font-weight: 400;
+    }
+    .document-heading span, .document-hint {
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .document-questions { display: grid; grid-template-columns: 1fr; gap: 26px; }
+    .question { margin: 0; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+    .question:last-child { padding-bottom: 0; border-bottom: 0; }
+    .question figcaption {
+      margin-bottom: 9px;
+      color: var(--green);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .question img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      border: 1px solid var(--line);
+      background: var(--white);
+    }
+    .document-hint { margin: 16px 0 0; text-align: center; }
+    .question-document.is-zoomed {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      max-height: none;
+      max-width: none;
+      overflow: auto;
+      margin: 0;
+      padding: clamp(22px, 5vw, 64px);
+      border: 0;
+      box-shadow: none;
+      cursor: zoom-out;
+    }
+    .question-document.is-zoomed .document-questions {
+      width: min(100%, 1000px);
+      margin: 0 auto;
+      gap: 34px;
+    }
+    .question-document.is-zoomed .document-heading,
+    .question-document.is-zoomed .document-hint {
+      width: min(100%, 1000px);
+      margin-left: auto;
+      margin-right: auto;
+    }
+    body.document-zoomed { overflow: hidden; }
+
+    .success-chest { width: 150px; margin: 0 auto 20px; }
+    .success-chest svg { display: block; width: 100%; }
+    .download-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      margin-top: 22px;
+    }
+    #restart-button { display: block; margin: 14px auto 0; }
+
+    @keyframes appear {
+      from { opacity: 0; transform: translateY(7px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 440px) {
+      .modal { padding: 20px; }
+      .question-document { padding: 16px; }
+      .question-document.is-zoomed { padding: 18px; }
+      .document-heading { align-items: flex-start; flex-direction: column; gap: 4px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="page" id="welcome-screen">
+      <h1>Heyyy <span class="name" id="recipient-name">Romy</span>,<br>Merry Christmas!</h1>
+      <div class="small-sprig"></div>
+      <button class="primary" type="button" data-next="note-screen">Next</button>
+    </section>
+
+    <section class="page" id="note-screen" hidden>
+      <h2>I've made a little<br>something for you :)</h2>
+      <div class="small-sprig"></div>
+      <button class="primary" type="button" data-next="chest-screen">Next</button>
+    </section>
+
+    <section class="page" id="chest-screen" hidden>
+      <h2>Here it is!<br></h2>
+      <button class="chest-button" id="open-chest" type="button" aria-label="Open the locked Christmas chest">
+        <svg viewBox="0 0 220 180" role="img" aria-label="A small wooden chest with a lock">
+          <path d="M35 76 Q35 25 110 25 Q185 25 185 76 L185 91 L35 91 Z" fill="#b87943" stroke="#754b30" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M35 76 Q110 105 185 76" fill="none" stroke="#e2b17b" stroke-width="4"/>
+          <rect x="27" y="85" width="166" height="77" rx="8" fill="#9a6037" stroke="#754b30" stroke-width="5"/>
+          <path d="M43 99 V150 M177 99 V150" stroke="#d39a61" stroke-width="5"/>
+          <path d="M27 111 H193" stroke="#754b30" stroke-width="5"/>
+          <rect x="96" y="95" width="28" height="39" rx="5" fill="#e4c27f" stroke="#8d6c3d" stroke-width="3"/>
+          <path d="M102 96 V87 Q110 72 118 87 V96" fill="none" stroke="#e4c27f" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="110" cy="112" r="3.5" fill="#75552f"/>
+          <path d="M110 115 L110 123" stroke="#75552f" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <p class="chest-caption">Click it to open!</p>
+    </section>
+
+    <section class="page" id="pin-screen" hidden>
+      <h2>Uh-oh it's locked lmao<br></h2>
+      <h2 class="pin-label">Enter PIN below</h2>
+      <div class="pin-display" id="pin-display" aria-label="No PIN digits entered" aria-live="polite"></div>
+      <div class="keypad" aria-label="PIN keypad">
+        <button class="key" type="button" data-digit="1">1</button>
+        <button class="key" type="button" data-digit="2">2</button>
+        <button class="key" type="button" data-digit="3">3</button>
+        <button class="key" type="button" data-digit="4">4</button>
+        <button class="key" type="button" data-digit="5">5</button>
+        <button class="key" type="button" data-digit="6">6</button>
+        <button class="key" type="button" data-digit="7">7</button>
+        <button class="key" type="button" data-digit="8">8</button>
+        <button class="key" type="button" data-digit="9">9</button>
+        <button class="key utility" type="button" id="clear-pin">AC</button>
+        <button class="key" type="button" data-digit="0">0</button>
+        <button class="key utility" type="button" id="backspace-pin" aria-label="Delete last digit">⌫</button>
+      </div>
+      <button class="primary unlock-button" type="button" id="unlock-button">Unlock!</button>
+      <p class="status" id="pin-status" aria-live="polite"></p>
+      <a class="forgot" id="forgot-link" role="button" tabindex="0"><b>*hint hint hint*</b></a>
+    </section>
+
+    <section class="page" id="success-screen" hidden>
+      <div class="success-chest" aria-hidden="true">
+        <svg viewBox="0 0 220 180">
+          <path d="M35 76 Q35 25 110 25 Q185 25 185 76 L185 91 L35 91 Z" fill="#b87943" stroke="#754b30" stroke-width="5" stroke-linejoin="round" transform="rotate(-13 110 85) translate(-2 -18)"/>
+          <rect x="27" y="85" width="166" height="77" rx="8" fill="#9a6037" stroke="#754b30" stroke-width="5"/>
+          <path d="M43 99 V150 M177 99 V150" stroke="#d39a61" stroke-width="5"/>
+          <path d="M27 111 H193" stroke="#754b30" stroke-width="5"/>
+        </svg>
+      </div>
+      <p class="eyebrow"></p>
+      <h1>fine you win</h1>
+      <p class="subtitle" id="gift-message">here's your gift ig I made a soundfont out of your singing clips you sent me:)</p>
+      <a class="primary download-button" href="suspicious_soundfont.sf2" download="suspicious_soundfont.sf2">suspicious_soundfont.sf2</a>
+      <br><br>
+      <p class="eyebrow">        - handcrafted by Yicheng, 2026</p>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="forgot-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-title">Forgot your PIN?<br>No problem!</h2>
+        <button class="close-modal" id="close-modal" type="button" aria-label="Close">×</button>
+      </div>
+      <p class="modal-copy">Here's the code!</p>
+      <div
+        class="question-document"
+        id="question-document"
+        role="button"
+        tabindex="0"
+        aria-pressed="false"
+        aria-label="Enlarge the questions document"
+      >
+        <div class="document-heading">
+          <h3></h3>
+          <span></span>
+        </div>
+        <div class="document-questions">
+          <figure class="question"><figcaption></figcaption><img src="q1.png" alt="Question 1" loading="lazy"></figure>
+          <figure class="question"><figcaption></figcaption><img src="q2.png" alt="Question 2" loading="lazy"></figure>
+          <figure class="question"><figcaption></figcaption><img src="q3.png" alt="Question 3" loading="lazy"></figure>
+          <figure class="question"><figcaption></figcaption><img src="q4.png" alt="Question 4" loading="lazy"></figure>
+        </div>
+        <p class="document-hint" aria-hidden="true"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Personalise these two values before sharing the website.
+    const NAME = "Romy";
+    const ANSWER = "2854"; // Keep this as a string so PINs can begin with 0.
+    const GIFT_MESSAGE = "here's your gift ig I made a soundfont out of your singing clips you sent me:)";
+
+    const screens = [...document.querySelectorAll(".page")];
+    const pinDisplay = document.getElementById("pin-display");
+    const pinStatus = document.getElementById("pin-status");
+    const forgotLink = document.getElementById("forgot-link");
+    const modal = document.getElementById("forgot-modal");
+    const questionDocument = document.getElementById("question-document");
+    let enteredPin = "";
+
+    document.getElementById("recipient-name").textContent = NAME;
+    document.getElementById("gift-message").textContent = GIFT_MESSAGE;
+
+    function showScreen(id) {
+      screens.forEach(screen => { screen.hidden = screen.id !== id; });
+      if (id === "pin-screen") {
+        enteredPin = "";
+        updatePinDisplay();
+        pinStatus.textContent = "";
+        forgotLink.classList.remove("visible");
+      }
+    }
+
+    document.querySelectorAll("[data-next]").forEach(button => {
+      button.addEventListener("click", () => showScreen(button.dataset.next));
+    });
+
+    document.getElementById("open-chest").addEventListener("click", () => showScreen("pin-screen"));
+
+    function updatePinDisplay() {
+      pinDisplay.replaceChildren();
+      for (let i = 0; i < ANSWER.length; i++) {
+        const dot = document.createElement("span");
+        dot.className = "pin-dot" + (i < enteredPin.length ? " filled" : "");
+        dot.setAttribute("aria-hidden", "true");
+        pinDisplay.appendChild(dot);
+      }
+      pinDisplay.setAttribute("aria-label", `${enteredPin.length} of ${ANSWER.length} PIN digits entered`);
+    }
+
+    function addDigit(digit) {
+      if (enteredPin.length >= ANSWER.length) return;
+      enteredPin += digit;
+      updatePinDisplay();
+    }
+
+    document.querySelectorAll("[data-digit]").forEach(button => {
+      button.addEventListener("click", () => addDigit(button.dataset.digit));
+    });
+
+    document.getElementById("clear-pin").addEventListener("click", () => {
+      enteredPin = "";
+      updatePinDisplay();
+    });
+
+    document.getElementById("backspace-pin").addEventListener("click", () => {
+      enteredPin = enteredPin.slice(0, -1);
+      updatePinDisplay();
+    });
+
+    function unlock() {
+      if (enteredPin === ANSWER) {
+        showScreen("success-screen");
+      } else {
+        pinStatus.textContent = "Faaa almost almosttt";
+        forgotLink.classList.add("visible");
+        enteredPin = "";
+        updatePinDisplay();
+      }
+    }
+
+    document.getElementById("unlock-button").addEventListener("click", unlock);
+    document.addEventListener("keydown", event => {
+      if (document.getElementById("pin-screen").hidden || modal.classList.contains("open")) return;
+      if (/^[0-9]$/.test(event.key)) addDigit(event.key);
+      else if (event.key === "Backspace") {
+        enteredPin = enteredPin.slice(0, -1);
+        updatePinDisplay();
+      } else if (event.key === "Enter") unlock();
+    });
+
+    function setDocumentZoom(zoomed) {
+      questionDocument.classList.toggle("is-zoomed", zoomed);
+      document.body.classList.toggle("document-zoomed", zoomed);
+      questionDocument.setAttribute("aria-pressed", String(zoomed));
+      questionDocument.setAttribute(
+        "aria-label",
+        zoomed ? "" : ""
+      );
+    }
+
+    function toggleDocumentZoom() {
+      setDocumentZoom(!questionDocument.classList.contains("is-zoomed"));
+    }
+
+    questionDocument.addEventListener("click", toggleDocumentZoom);
+    questionDocument.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        toggleDocumentZoom();
+      }
+    });
+
+    function openModal() {
+      modal.hidden = false;
+      modal.classList.add("open");
+      document.getElementById("close-modal").focus();
+    }
+    function closeModal() {
+      setDocumentZoom(false);
+      modal.classList.remove("open");
+      modal.hidden = true;
+      forgotLink.focus();
+    }
+
+    forgotLink.addEventListener("click", openModal);
+    forgotLink.addEventListener("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openModal();
+      }
+    });
+    document.getElementById("close-modal").addEventListener("click", closeModal);
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closeModal();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key !== "Escape" || !modal.classList.contains("open")) return;
+      if (questionDocument.classList.contains("is-zoomed")) setDocumentZoom(false);
+      else closeModal();
+    });
+    document.getElementById("restart-button").addEventListener("click", () => showScreen("welcome-screen"));
+  </script>
+</body>
+</html>
